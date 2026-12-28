@@ -120,7 +120,7 @@ public class ShortUrlService {
     }
 
     private UrlResolution findOrCreateUrl(String normalizedUrl) {
-        var existing = repository.findByLongUrl(normalizedUrl);
+        var existing = repository.findFirstByLongUrlOrderByCreatedAtAscCodeAsc(normalizedUrl);
         if (existing.isPresent()) {
             return new UrlResolution(existing.get(), true);
         }
@@ -132,7 +132,7 @@ public class ShortUrlService {
                         .orElseThrow(() -> new IllegalStateException("Inserted URL was not readable"));
                 return new UrlResolution(inserted, false);
             }
-            existing = repository.findByLongUrl(normalizedUrl);
+            existing = repository.findFirstByLongUrlOrderByCreatedAtAscCodeAsc(normalizedUrl);
             if (existing.isPresent()) {
                 return new UrlResolution(existing.get(), true);
             }

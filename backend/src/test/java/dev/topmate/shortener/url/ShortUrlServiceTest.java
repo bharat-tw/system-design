@@ -33,7 +33,8 @@ class ShortUrlServiceTest {
 
     @Test
     void createsShortUrlForHttpDestination() {
-        when(repository.findByLongUrl("https://example.com/a?b=c")).thenReturn(Optional.empty());
+        when(repository.findFirstByLongUrlOrderByCreatedAtAscCodeAsc("https://example.com/a?b=c"))
+                .thenReturn(Optional.empty());
         when(repository.insertIfAbsent(anyString(), anyString(), any())).thenReturn(1);
         when(repository.findByCode(anyString())).thenAnswer(invocation ->
                 Optional.of(new ShortUrl(invocation.getArgument(0), "https://example.com/a?b=c")));
@@ -49,7 +50,8 @@ class ShortUrlServiceTest {
     @Test
     void deduplicatesTheSameNormalizedDestination() {
         ShortUrl existing = new ShortUrl("abc1234", "https://example.com/same");
-        when(repository.findByLongUrl(existing.getLongUrl())).thenReturn(Optional.of(existing));
+        when(repository.findFirstByLongUrlOrderByCreatedAtAscCodeAsc(existing.getLongUrl()))
+                .thenReturn(Optional.of(existing));
 
         var first = service().create(existing.getLongUrl(), null);
         var second = service().create(existing.getLongUrl(), null);

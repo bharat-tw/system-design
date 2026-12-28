@@ -1,4 +1,4 @@
-CREATE UNIQUE INDEX uq_short_urls_long_url ON short_urls (long_url);
+CREATE INDEX idx_short_urls_long_url_created_at_code ON short_urls (long_url, created_at, code);
 
 CREATE TABLE url_idempotency_keys (
     idempotency_key VARCHAR(128) PRIMARY KEY,

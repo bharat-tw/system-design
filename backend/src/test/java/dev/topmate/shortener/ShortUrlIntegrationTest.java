@@ -1,5 +1,7 @@
 package dev.topmate.shortener;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -23,6 +25,9 @@ import dev.topmate.shortener.security.RateLimitService;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import dev.topmate.shortener.url.ShortUrlRepository;
+import dev.topmate.shortener.url.ShortUrlService;
+import java.time.Instant;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -40,6 +45,8 @@ class ShortUrlIntegrationTest {
     }
 
     @Autowired MockMvc mockMvc;
+    @Autowired ShortUrlRepository repository;
+    @Autowired ShortUrlService service;
     @MockitoBean StringRedisTemplate redis;
     @MockitoBean RateLimitService rateLimitService;
     @SuppressWarnings("unchecked")
@@ -97,6 +104,19 @@ class ShortUrlIntegrationTest {
                         .content("{\"longUrl\":\"javascript:alert(1)\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    void preservesLegacyCodesAndReusesTheOldestDuplicateUrl() {
+        String longUrl = "https://example.com/legacy-duplicate";
+        repository.insertIfAbsent("old0001", longUrl, Instant.parse("2024-01-01T00:00:00Z"));
+        repository.insertIfAbsent("new0001", longUrl, Instant.parse("2025-01-01T00:00:00Z"));
+
+        var result = service.create(longUrl, null);
+
+        assertEquals("old0001", result.code());
+        assertTrue(result.reused());
+        assertTrue(repository.findByCode("new0001").isPresent());
     }
 }
 

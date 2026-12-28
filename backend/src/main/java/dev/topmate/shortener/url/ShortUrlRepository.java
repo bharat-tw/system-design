@@ -9,7 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface ShortUrlRepository extends JpaRepository<ShortUrl, String> {
     Optional<ShortUrl> findByCode(String code);
-    Optional<ShortUrl> findByLongUrl(String longUrl);
+    Optional<ShortUrl> findFirstByLongUrlOrderByCreatedAtAscCodeAsc(String longUrl);
     List<ShortUrl> findTop20ByOrderByCreatedAtDesc();
 
     @Modifying

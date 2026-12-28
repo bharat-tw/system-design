@@ -5,7 +5,7 @@
 - **Vercel frontend:** https://topmate-url-shortener.vercel.app
 - **Railway Spring Boot API:** https://url-shortener-api-production-064a61f5.up.railway.app
 - **Railway project:** `topmate-url-shortener` (managed PostgreSQL, Redis and API services)
-- **Deploy mechanism:** authenticated CLI upload from this local workspace; no GitHub repository connection is configured.
+- **Deploy mechanism:** authenticated CLI upload from this local workspace. Provider-side GitHub auto-deploy is not connected yet.
 - **Health check:** `GET /actuator/health` returned HTTP 200 / `UP` during deployment verification.
 
 ## 1. Railway backend deployment
@@ -51,7 +51,17 @@ Use the public Vercel URL and confirm all of these:
 
 CLI smoke tests against the deployed services confirmed: Vercel returns HTTP 200; Railway health returns `UP`; Swagger redirects to its UI; CORS preflight allows the Vercel origin; creating a URL returns 201; resolving its code returns 302; analytics increments to 1; and recent-link history contains the created code. The redirect route was corrected after the first smoke test. Repeat these checks after future deployments. Browser automation and human visual review remain outstanding.
 
-## Automated deployments
+## Automatic deployments from GitHub (without GitHub Actions)
 
-GitHub Actions remains available as a CI gate but is not connected because this project was deployed directly and no GitHub access was supplied. Configure repository-based autodeploy later if desired. Until then, publish source updates via the CLI commands above. Keep the Vercel origin and Railway `CORS_ALLOWED_ORIGINS` in sync.
+Connect the existing provider projects directly to `bharat-tw/system-design`; this keeps deployments in Vercel and Railway and does not use GitHub Actions for deployment.
+
+### Vercel frontend
+
+In the Vercel dashboard, open `topmate-url-shortener` → **Settings → Git → Connect Git Repository** and select `bharat-tw/system-design`. Set the production branch to `main` and the Root Directory to `frontend`. Keep the existing `VITE_API_BASE_URL` Production environment variable set to the Railway API URL. Vercel will build and deploy pushes to `main`.
+
+### Railway API
+
+In Railway, open the `topmate-url-shortener` project and its `url-shortener-api` service. Under the service's **Settings / Source** configuration, connect `bharat-tw/system-design`, select `main`, and set the Root Directory to `/backend` so Railway uses `backend/Dockerfile`. Preserve the existing production service variables for PostgreSQL, Redis, `PUBLIC_BASE_URL`, and `CORS_ALLOWED_ORIGINS`.
+
+After connecting both providers, push to `main` to deploy. Confirm the Vercel site loads and `GET /actuator/health` returns `UP`. Keep the Vercel origin and Railway `CORS_ALLOWED_ORIGINS` in sync. The CLI commands above remain available for manual deployments.
 
