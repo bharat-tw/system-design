@@ -1,0 +1,28 @@
+{
+  "info": {
+    "name": "Topmate Toolkit - URL Shortener",
+    "description": "Requests against the actual Spring Boot URL Shortener API. Set baseUrl to your deployed backend or localhost.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "code", "value": "replace-with-code" }
+  ],
+  "item": [
+    {
+      "name": "Create short URL",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"longUrl\": \"https://example.com/articles/backend-design\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/urls"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) {", "  pm.collectionVariables.set('code', pm.response.json().code);", "}"] } }]
+    },
+    { "name": "List recent URLs", "request": { "method": "GET", "url": "{{baseUrl}}/api/urls" } },
+    { "name": "Get analytics", "request": { "method": "GET", "url": "{{baseUrl}}/api/urls/{{code}}/analytics" } },
+    { "name": "Resolve and redirect", "request": { "method": "GET", "url": "{{baseUrl}}/{{code}}" } },
+    { "name": "Health check", "request": { "method": "GET", "url": "{{baseUrl}}/actuator/health" } }
+  ]
+}
+
